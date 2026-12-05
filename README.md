@@ -261,7 +261,6 @@ wrote 30,898 pairs for 29,486 A records
 ```
 .
 ├── README.md                 ← you are here
-├── REVIEW.md                 ← working notes: problem review and checklist
 ├── problem_a/
 │   ├── normalize.py          ← names, legal forms, dates, cities, addresses
 │   ├── features.py           ← loading, blocking keys, string similarity, pair features

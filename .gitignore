@@ -9,3 +9,6 @@ problem_b/check_format.py
 __pycache__/
 *.pyc
 problem_a/run.log
+
+# Private notes (kept locally, not published)
+REVIEW.md

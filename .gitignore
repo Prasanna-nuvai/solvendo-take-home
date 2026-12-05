@@ -1,0 +1,11 @@
+# Company-provided data and the original zips: not ours to republish
+OneDrive_*/
+problem_a/data/
+problem_b/claims.json
+problem_b/check_format.py
+# Local tooling / secrets / build artefacts
+.envrc
+.nuvai/
+__pycache__/
+*.pyc
+problem_a/run.log

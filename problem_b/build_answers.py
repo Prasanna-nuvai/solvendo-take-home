@@ -1,0 +1,73 @@
+"""Builds answers.json for Problem B. Edit the table below, then run:
+    python3 build_answers.py && python3 check_format.py answers.json claims.json
+Confidence = probability that the VERDICT is right (0.34 = coin-flip among 3 labels).
+"""
+import json
+
+UNTC = "https://treaties.un.org/Pages/ParticipationStatus.aspx"
+A = [
+ ("c-01", "supported", 0.95, "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XXI-10&chapter=21",
+  "60th instrument deposited 19 Sep 2025; under Art. 68(1) it entered into force 120 days later, on 17 January 2026 (UN DOALOS, High Seas Alliance 16 Jan 2026, ASIL)."),
+ ("c-02", "contradicted", 0.93, "https://www.wto.org/english/thewto_e/whatis_e/tif_e/org6_e.htm",
+  "164 was the count from 2016 (Afghanistan, Liberia). Comoros (21 Aug 2024, 165th) and Timor-Leste (30 Aug 2024, 166th) joined; WTO MC14 material (Mar 2026) still refers to 166 members, and Ethiopia's accession was not completed. Stale figure."),
+ ("c-03", "supported", 0.97, "https://www.nato.int/cps/en/natohq/topics_52044.htm",
+  "Sweden deposited its instrument of accession with the US State Department on 7 March 2024 and became the 32nd Ally."),
+ ("c-04", "unverifiable", 0.85, "",
+  "Hungary did notify withdrawal (June 2025, later reversed by parliament on 27 May 2026), but the existence and content of an internal government legal assessment is not in any public primary document; 'regional press coverage' is unnamed. Cannot be checked either way."),
+ ("c-05", "contradicted", 0.93, "https://asp.icc-cpi.int/states-parties",
+  "137 is the number of SIGNATORIES, not parties. States parties are 125 (Ukraine became the 125th on 1 Jan 2025). Hungary's withdrawal was revoked before it took effect (2 Jun 2026); Sahel/other withdrawals notified in 2026 only take effect one year after notification, i.e. in 2027."),
+ ("c-06", "supported", 0.97, "https://www.nato.int/cps/en/natohq/official_texts_17120.htm",
+  "Signed in Washington on 4 April 1949 by 12 founding members (BE, CA, DK, FR, IS, IT, LU, NL, NO, PT, UK, US)."),
+ ("c-07", "contradicted", 0.85, "https://www.icanw.org/tonga_brings_the_tpnw_to_100_countries",
+  "Tonga acceded on 7 July 2026 and became the 75th STATE PARTY. ICAN's '100' counts all countries that have signed, ratified or acceded (75 parties + 25 signatories). The claim conflates 'countries joining' with 'states parties'."),
+ ("c-08", "supported", 0.97, UNTC,
+  "ATT Art. 22: entry into force 90 days after the 50th ratification (deposited 25 Sep 2014) -> 24 December 2014."),
+ ("c-09", "contradicted", 0.75, "https://legal.un.org/icc/statute/romefra.htm",
+  "Article 126 gives a rule (first day of the month after the 60th day following deposit of the 60th instrument); it does not state any date. 1 July 2002 is the correct date of entry into force, but it is not specified in Art. 126 as the claim asserts."),
+ ("c-10", "contradicted", 0.93, "https://treaties.un.org/doc/Publication/CN/2025/CN.71.2025-Eng.pdf",
+  "The first withdrawal took effect 4 Nov 2020 (US rejoined 19 Feb 2021). A second notification was received 27 Jan 2025 (C.N.71.2025) and took effect 27 Jan 2026. So the US has withdrawn twice, not once."),
+ ("c-11", "supported", 0.95, "https://www.wto.org/english/news_e/news24_e/acc_30aug24_e.htm",
+  "Timor-Leste became the WTO's 166th member on 30 August 2024."),
+ ("c-12", "unverifiable", 0.92, "",
+  "Closed-door session, private positions, anonymous sources: no public record can confirm or refute it."),
+ ("c-13", "supported", 0.88, UNTC,
+  "UNTC shows US signature 31 Dec 2000 and no ratification. Caveat: on 6 May 2002 the US informed the SG it does not intend to become a party, but that does not erase the signature or amount to ratification."),
+ ("c-14", "contradicted", 0.97, "https://www.nato.int/cps/en/natohq/topics_52044.htm",
+  "Finland joined 4 April 2023; Sweden joined 7 March 2024. Half true, so the claim as stated is false."),
+ ("c-15", "supported", 0.97, "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XXVI-9&chapter=26",
+  "50th instrument deposited 24 Oct 2020; entry into force 90 days later, 22 January 2021."),
+ ("c-16", "contradicted", 0.72, "https://www.icanw.org/tonga",
+  "Tonga deposited an instrument of ACCESSION on 7 July 2026 (ICAN, IPU); it had not previously signed. 'Signed and subsequently ratified' misdescribes the procedure. Date is right; mechanism is wrong. Lower confidence because some press loosely described it as 'signing'."),
+ ("c-17", "contradicted", 0.9, "https://thearmstradetreaty.org/treaty-status.html",
+  "ATT Monitor 2026 and statements at CSP12 (Aug 2026): 118 states parties (Ecuador, Vanuatu latest), not 130."),
+ ("c-18", "unverifiable", 0.75, "",
+  "UN liquidity-crisis documents report post cuts at a programme level; no public document breaks out staffing of the Treaty Section of OLA. Could not be confirmed or refuted from primary sources."),
+ ("c-19", "contradicted", 0.95, "https://www.un.org/bbnjagreement/en",
+  "Art. 68(1) says 120 days after the 60th instrument, not 60 days. Consistent with 19 Sep 2025 -> 17 Jan 2026."),
+ ("c-20", "supported", 0.9, UNTC,
+  "On 18 July 2019 the US notified the SG (C.N.314.2019) that it does not intend to become a party and has no legal obligations arising from its signature of 25 September 2013."),
+ ("c-21", "contradicted", 0.93, "https://www.wto.org/english/news_e/news24_e/acc_21aug24_e.htm",
+  "Comoros did accede on 21 Aug 2024 but as the 165th member; Timor-Leste became the 166th on 30 Aug 2024."),
+ ("c-22", "supported", 0.97, UNTC,
+  "Threshold (55 parties / 55% of emissions) met 5 Oct 2016; entry into force 30 days later, 4 November 2016."),
+ ("c-23", "unverifiable", 0.92, "",
+  "A confidential annex that 'has not been made public' cannot, by definition, be checked from public sources."),
+ ("c-24", "supported", 0.85, UNTC,
+  "Russia signed 13 Sep 2000 and never ratified. Caveat: on 30 Nov 2016 it notified it does not intend to become a party (de-signing). The claim stays literally true."),
+ ("c-25", "supported", 0.96, "https://www.nato.int/cps/en/natohq/topics_52044.htm",
+  "North Macedonia joined as the 30th member on 27 March 2020."),
+ ("c-26", "contradicted", 0.9, "https://www.icanw.org/vienna_action_plan_2026",
+  "75 states parties as of Nov 2026 (UN News, ICAN), plus 26 signatories. 96 is not the party count."),
+ ("c-27", "unverifiable", 0.9, "",
+  "Private circulation of a text withdrawn before tabling leaves no official record; 'conference participants' unnamed. The Review Conference (30 Nov - 4 Dec 2026) is real, but the claim cannot be checked."),
+ ("c-28", "contradicted", 0.88, "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XXI-10&chapter=21",
+  "Signature closed 20 Sep 2025 with 145 signatories (UN, High Seas Alliance, OceanCare). The number cannot have changed since; 117 is wrong."),
+ ("c-29", "unverifiable", 0.85, "",
+  "Informal and closed negotiating sessions were not systematically recorded; no public procedural record gives counts of open vs closed sessions of a drafting committee."),
+ ("c-30", "supported", 0.97, "https://www.nato.int/cps/en/natohq/topics_52044.htm",
+  "Montenegro deposited its instrument and became the 29th member on 5 June 2017."),
+]
+
+out = [dict(claim_id=c, verdict=v, confidence=p, primary_source=s, reasoning=r) for c, v, p, s, r in A]
+json.dump(out, open("answers.json", "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+print(f"wrote {len(out)} answers")
